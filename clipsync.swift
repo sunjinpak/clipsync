@@ -84,7 +84,9 @@ func pollOnce(_ since: Int) -> Int {
         if (j?["from"] as? String) != me, !t.isEmpty {
             DispatchQueue.main.async {
                 guard t != lastText else { return }
-                pb.clearContents()
+                // This host only: otherwise this Mac re-advertises the text over Universal
+                // Clipboard and the Mac it was copied on pastes it back from here, slowly.
+                pb.prepareForNewContents(with: .currentHostOnly)
                 pb.setString(t, forType: .string)
                 lastCount = pb.changeCount
                 lastText = t
